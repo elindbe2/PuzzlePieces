@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"
+    />
+    <meta name="description" content="Turn any photo into a jigsaw puzzle." />
+    <title>PuzzlePieces</title>
+  </head>
+  <body>
+    <main id="start" class="screen start">
+      <h1>PuzzlePieces</h1>
+
+      <div id="preview" class="preview"><span>Pick a photo to begin</span></div>
+
+      <label class="btn primary">
+        Choose photo
+        <input id="file" type="file" accept="image/*" hidden />
+      </label>
+
+      <form id="search" class="search">
+        <input
+          id="query"
+          type="search"
+          placeholder="Search the web for a photo…"
+          enterkeyhint="search"
+          autocomplete="off"
+          aria-label="Image search terms"
+        />
+        <select id="provider" aria-label="Search site"></select>
+        <button class="btn" type="submit">Search images</button>
+      </form>
+      <p class="hint">
+        In the browser, long-press a photo → <b>Share</b> → <b>PuzzlePieces</b> (app must be
+        installed). Or tap <b>Copy image</b> there, come back and tap <b>Paste image</b>.
+      </p>
+
+      <div class="row">
+        <button id="paste" class="btn" type="button">Paste image</button>
+        <button id="sample" class="btn" type="button">Sample picture</button>
+      </div>
+
+      <fieldset class="grid-picker">
+        <legend>Pieces</legend>
+        <div id="grids" class="row"></div>
+      </fieldset>
+
+      <button id="startBtn" class="btn primary big" type="button" disabled>Start puzzle</button>
+      <button id="resumeBtn" class="btn" type="button" hidden>Back to current puzzle</button>
+      <p id="status" class="status" role="status" aria-live="polite"></p>
+    </main>
+
+    <main id="game" class="screen game" hidden>
+      <header class="toolbar">
+        <div class="stats">
+          <span id="moves">0 moves</span>
+          <span id="timer">0:00</span>
+        </div>
+        <button id="refBtn" class="tool" type="button" aria-pressed="false">Hint</button>
+        <button id="restartBtn" class="tool" type="button">Restart</button>
+        <button id="newBtn" class="tool" type="button">New</button>
+      </header>
+      <div id="board" class="board">
+        <div id="frame" class="frame"><img id="reference" alt="" hidden /></div>
+      </div>
+      <div id="complete" class="overlay" hidden>
+        <div class="card">
+          <h2>Puzzle complete!</h2>
+          <p id="summary"></p>
+          <button id="againBtn" class="btn primary" type="button">Play again</button>
+          <button id="completeNewBtn" class="btn" type="button">New photo</button>
+        </div>
+      </div>
+    </main>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
