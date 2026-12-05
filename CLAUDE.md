@@ -31,9 +31,9 @@ Mobile-first photo jigsaw puzzle, shipped as an installable PWA. Spec: `README.m
 - **Quality:** Vitest (+ `fake-indexeddb` for the storage tests), ESLint (typescript-eslint, flat
   config), Prettier, `tsc --noEmit`.
 - **CI:** GitHub Actions runs lint, typecheck, test and build on every push and pull request (Node 22).
-- **Deploy:** Cloudflare Pages through its Git integration: build `npm run build`, output `dist`. Every
-  branch gets a preview URL automatically, and the repo needs no API tokens or secrets. The manual
-  steps go in the PR. Fallback if that doesn't work out: GitHub Pages through an Actions workflow.
+- **Deploy:** Cloudflare Workers Builds (static assets) through its Git integration. `wrangler.jsonc`
+  serves `dist/` as an SPA. Build `npm run build`, deploy `npx wrangler deploy`; preview builds give
+  each branch its own URL. No API tokens or secrets in the repo. Fallback: GitHub Pages (manual workflow).
 
 ## Folder layout
 
@@ -63,7 +63,8 @@ src/
   styles.css
 public/
   favicon.svg           # source for the generated PWA icons
-  _headers              # Cloudflare Pages cache headers
+  _headers              # Cloudflare cache headers
+wrangler.jsonc          # Cloudflare deploy config (name must match the dashboard project)
 tests/core/*.test.ts    # Vitest for every core module (+ IndexedDB via fake-indexeddb)
 .github/workflows/ci.yml     # lint, format, typecheck, test, build
 .github/workflows/pages.yml  # manual fallback deploy to GitHub Pages

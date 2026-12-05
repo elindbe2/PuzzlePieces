@@ -1,0 +1,11 @@
+// Cloudflare Workers static-assets deploy (Workers Builds: "npx wrangler deploy").
+// The name must match the project name in the Cloudflare dashboard.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "puzzlepieces",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./dist",
+    "not_found_handling": "single-page-application",
+  },
+}
