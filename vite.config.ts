@@ -12,7 +12,7 @@ export default defineConfig({
       registerType: 'autoUpdate',
       injectRegister: 'auto',
       pwaAssets: { image: 'public/favicon.svg', preset: 'minimal-2023' },
-      injectManifest: { globPatterns: ['**/*.{js,css,html,svg,png,ico,webmanifest}'] },
+      injectManifest: { globPatterns: ['**/*.{js,css,html,svg,png,ico}'] },
       manifest: {
         name: 'PuzzlePieces',
         short_name: 'Puzzle',

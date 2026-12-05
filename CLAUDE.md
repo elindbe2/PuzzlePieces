@@ -2,7 +2,7 @@
 
 Mobile-first photo jigsaw puzzle, shipped as an installable PWA. Spec: `README.md`.
 
-**Status: PLAN — waiting for approval. No app code yet.**
+**Status: plan approved; v1 implemented.**
 
 ## Stack
 
@@ -20,6 +20,11 @@ Mobile-first photo jigsaw puzzle, shipped as an installable PWA. Spec: `README.m
 - **PWA:** `vite-plugin-pwa` (Workbox) generates the service worker (precaches the whole app, works
   offline) and the manifest. Icons come from one committed SVG; `@vite-pwa/assets-generator` makes the
   PNGs during the build, so no binary icons go into git.
+- **Photo from the web (added on request):** "Search images" opens Google/Bing/Openverse in the
+  browser. The photo comes back through the **Web Share Target API**: the manifest's `share_target`
+  makes the installed app show up in Android's share sheet, and `src/sw.ts` takes the POSTed file,
+  puts it in Cache Storage and redirects to `/?shared=1`. As a fallback, "Paste image" reads the
+  clipboard after "Copy image". There is also a generated "Sample picture".
 - **Persistence:** IndexedDB through `idb-keyval` (~1 KB). One record holds the photo Blob, grid size,
   piece positions, locked flags, move count and elapsed time. It saves on every drop, pause or hide,
   with a debounce.
@@ -35,29 +40,33 @@ Mobile-first photo jigsaw puzzle, shipped as an installable PWA. Spec: `README.m
 ```
 src/
   core/                 # PURE logic: no DOM, no browser APIs, fully unit-tested
-    types.ts            # PuzzleState, Piece, GridSize, Rect…
+    types.ts            # GameState, PieceState, GridSize, Rect
     slicing.ts          # grid math: piece source rects and board target rects
     shape.ts            # PieceShape interface + RectShape (v1); JigsawShape can drop in later
-    shuffle.ts          # seeded RNG + scatter positions inside the tray area
-    snapping.ts         # distance check, snap threshold, locking
-    completion.ts       # isComplete(state)
-    game.ts             # reducer-style state transitions (start, move, drop, restart, tick)
-    serialize.ts        # state <-> stored record (versioned schema, validation)
-  platform/             # browser glue (thin, not unit-tested beyond smoke)
-    image.ts            # file -> oriented, downscaled Blob/ImageBitmap
-    storage.ts          # idb-keyval adapter implementing core's Storage interface
+    snapping.ts         # distance check, snap threshold
+    game.ts             # state transitions (new, drop, tick, restart, clamp) + isComplete
+    layout.ts           # frame/tray split for portrait & landscape, unit conversion
+    scatter.ts          # jittered-grid scatter of pieces in the tray
+    random.ts           # seeded RNG + shuffle
+    persistence.ts      # KeyValueStore interface, versioned record, save/load, validation
+    share.ts            # image-search URLs + share-target constants
+  platform/             # browser glue (thin)
+    image.ts            # file -> oriented, downscaled JPEG Blob + ImageBitmap
+    storage.ts          # idb-keyval adapter implementing KeyValueStore
+    share.ts            # pick up a shared image, read the clipboard
+    sample.ts           # generated sample picture (no binary assets)
   ui/
-    board.ts            # creates piece canvases, positions them, drag handling
-    controls.ts         # toolbar: reference toggle, moves, timer, restart, new photo
-    screens.ts          # start screen (photo + grid picker), complete overlay
-  main.ts               # wires everything together, resumes a saved game
+    board.ts            # piece canvases, layout, pointer dragging
+    dom.ts              # typed element lookup
+  main.ts               # controller: screens, toolbar, timer, autosave, resume
+  sw.ts                 # service worker: precache/offline + share target
   styles.css
 public/
-  icon.svg              # source for the generated PWA icons
-tests/
-  core/*.test.ts        # Vitest for every core module
-  fixtures/             # tiny generated sample image (code-generated, no binaries)
-.github/workflows/ci.yml
+  favicon.svg           # source for the generated PWA icons
+  _headers              # Cloudflare Pages cache headers
+tests/core/*.test.ts    # Vitest for every core module (+ IndexedDB via fake-indexeddb)
+.github/workflows/ci.yml     # lint, format, typecheck, test, build
+.github/workflows/pages.yml  # manual fallback deploy to GitHub Pages
 ```
 
 ### Piece shape (swappable)
@@ -91,7 +100,7 @@ npm run test:watch
 npm run lint         # eslint .
 npm run format       # prettier --write .
 npm run typecheck    # tsc --noEmit
-npm run check        # lint + typecheck + test (same as CI)
+npm run check        # lint + format check + typecheck + test (CI also builds)
 ```
 
 ## Conventions
